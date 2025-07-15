@@ -1,6 +1,6 @@
 from django.db import models
 from django.core.validators import MinValueValidator
-from Auth.models import CreateUser
+from Accounts.models import CreateUser
 from Object.models import CreateObject
 from base import TimeStamp
 

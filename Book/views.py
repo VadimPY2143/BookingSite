@@ -6,16 +6,20 @@ from paypal.standard.forms import PayPalPaymentsForm
 import uuid
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
+
+from Object.forms import ReviewForm
 from Object.models import CreateObject
 from .forms import BookForm, EditBookingForm
 from .models import Booking
 from .tasks import send_html_mail
 from django.contrib.auth.decorators import login_required
 from Django.settings import PAYPAL_RECEIVER_EMAIL
+from Object.models import Review
 
 
 def book_and_pay(request, object_id):
     objectt = get_object_or_404(CreateObject, id=object_id)
+    reviews = Review.objects.filter(object_name=objectt)
 
     if request.user.is_authenticated:
         initial_data = {
@@ -27,7 +31,10 @@ def book_and_pay(request, object_id):
     else:
         initial_data = {}
 
-    if request.method == 'POST':
+    form = BookForm(initial=initial_data)
+    review_form = ReviewForm()
+
+    if request.method == 'POST' and 'submit_booking' in request.POST:
         post_data = request.POST.copy()
         for key, value in initial_data.items():
             if not post_data.get(key):
@@ -46,7 +53,12 @@ def book_and_pay(request, object_id):
                     form.add_error('date_to', 'This date is already booked')
 
             if form.errors:
-                return render(request, 'book.html', {'form': form, 'object': objectt})
+                return render(request, 'book.html', {
+                    'form': form,
+                    'object': objectt,
+                    'reviews': reviews,
+                    'review_form': review_form
+                })
 
             booking = form.save(commit=False)
             booking.object = objectt
@@ -67,12 +79,26 @@ def book_and_pay(request, object_id):
 
             paypal_payment = PayPalPaymentsForm(initial=paypal_dict)
 
-            return render(request, 'payment.html', {'paypal': paypal_payment, 'booking_id': booking.id})
+            return render(request, 'payment.html', {
+                'paypal': paypal_payment,
+                'booking_id': booking.id
+            })
 
-    else:
-        form = BookForm(initial=initial_data)
+    elif request.method == 'POST' and 'submit_review' in request.POST:
+        review_form = ReviewForm(request.POST)
+        if review_form.is_valid() and request.user.is_authenticated:
+            review = review_form.save(commit=False)
+            review.object_name = objectt
+            review.user = request.user
+            review.save()
+            return redirect('book', object_id=object_id)
 
-    return render(request, 'book.html', {'form': form, 'object': objectt})
+    return render(request, 'book.html', {
+        'form': form,
+        'object': objectt,
+        'reviews': reviews,
+        'review_form': review_form
+    })
 
 
 @never_cache
@@ -125,4 +151,9 @@ def payment_canceled(request, booking_id):
     return render(request, 'payment_canceled.html', {"object": objectt})
 
 
-
+def submit_review(request, object_id):
+    objectt = get_object_or_404(CreateObject, id=object_id)
+    review_form = ReviewForm(request.POST, instance=objectt)
+    if review_form.is_valid():
+        review_form.save()
+    return redirect('book', object_id=object_id)

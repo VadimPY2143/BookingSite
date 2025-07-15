@@ -9,6 +9,9 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+    margin: 0;
 }
 
 .content {
@@ -19,33 +22,137 @@ body {
     padding: 20px;
 }
 
-.info-section {
-    border: 1px solid #ccc;
+.info-section, .form-section {
+    background-color: white;
+    border: 1px solid #ddd;
     padding: 20px;
+    border-radius: 10px;
     width: 45%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
 .info-section img {
     max-width: 100%;
-    height: auto;
-    display: block;
-    margin: 0 auto;
-}
-
-.info-section p {
-    margin-bottom: 10px;
+    border-radius: 10px;
+    margin-bottom: 15px;
 }
 
 .price {
     color: green;
     font-weight: bold;
+    font-size: 18px;
+}
+
+.review-box {
+    margin-top: 20px;
+}
+
+.review-item {
+    display: flex;
+    align-items: flex-start;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 15px;
+    background-color: #fafafa;
+}
+
+.review-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background-color: #4CAF50;
+    color: white;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    font-size: 18px;
+    overflow: hidden;
+}
+
+.review-avatar.has-image {
+    background-color: transparent;
+    padding: 0;
+}
+
+.review-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+}
+
+
+
+.review-content {
+    flex: 1;
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.review-rating {
+    background-color: gold;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.review-time {
+    font-size: 12px;
+    color: #888;
+}
+
+.review-form textarea, .review-form select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    resize: vertical;
+}
+
+.review-form button {
+    margin-top: 10px;
+    background-color: #007BFF;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.review-form button:hover {
+    background-color: #0056b3;
 }
 
 .form-section {
     border: 1px solid #ccc;
     padding: 20px;
-    width: 45%;
+    width: 60%;
+    font-size: 16px;
 }
+
+.form-section input,
+.form-section select,
+.form-section textarea {
+    font-size: 16px;
+    padding: 10px;
+    width: 100%;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
 
 .form-section form ul {
     list-style: none;
@@ -57,18 +164,13 @@ body {
     color: white;
     padding: 10px 20px;
     border: none;
-    border-radius: 5px;
+    border-radius: 6px;
     cursor: pointer;
+    transition: 0.3s;
 }
 
 .form-section button:hover {
     background-color: #0056b3;
-}
-
-.form-section button:active {
-    background-color: #004080;
-    transform: translateY(2px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 @media (max-width: 768px) {
@@ -79,44 +181,62 @@ body {
         width: 100%;
     }
 }
-
-footer {
-    background-color: #0000ff;
-    color: #fff;
-    text-align: center;
-    padding: 20px 0;
-    margin-top: 20px;
-    font-size: 14px;
-}
-
-.footer-container {
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-footer a {
-    color: #4CAF50;
-    text-decoration: none;
-    transition: color 0.3s ease;
-}
-
-footer a:hover {
-    color: #3e8e41;
-}
 </style>
 
-<body>
 <div class="content">
     <div class="info-section">
-        <h3>{{ object.name }}</h3>
-        <img src="{{ object.image }}" alt="Image of {{ object.name }}" width="400" height="300">
+        <h2>{{ object.name }}</h2>
+        <img src="{{ object.image }}" alt="Image of {{ object.name }}">
         <p><strong>Type:</strong> {{ object.get_settlement_type_display }}</p>
         <p><strong>Description:</strong> {{ object.description|default:"No description available." }}</p>
         <p class="price">${{ object.price }}</p>
+
+        <hr>
+        <h3>Відгуки</h3>
+
+        <div class="review-box">
+            {% if reviews %}
+                {% for review in reviews %}
+                    <div class="review-item">
+                        {% if review.user.avatar %}
+                            <div class="review-avatar has-image"><img src="{{ review.user.avatar.url }}" alt="Avatar">
+                            </div>
+                        {% else %}
+                        <div class="review-avatar">
+                            {{ review.user.username|slice:":1"|upper }}
+                        </div>
+                        {% endif %}
+
+                        <div class="review-content">
+                            <div class="review-header">
+                                <strong>{{ review.user.username }}</strong>
+                                <span class="review-rating">{{ review.rating }}★</span>
+                            </div>
+                            <p>{{ review.text }}</p>
+                            <small class="review-time">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>Ще немає відгуків.</p>
+            {% endif %}
+        </div>
+
+        <hr>
+        <h3>Залишити відгук</h3>
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'book' object.id %}" class="review-form">
+                {% csrf_token %}
+                {{ review_form.as_p }}
+                <button type="submit" name="submit_review">Залишити відгук</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}">Увійдіть</a>, щоб залишити відгук.</p>
+        {% endif %}
     </div>
 
     <div class="form-section">
-        <h3>Book Form</h3>
+        <h3>Забронювати</h3>
         <form method="post" action="{% url 'book' object.id %}">
             {% csrf_token %}
             {{ form.as_p }}
@@ -127,10 +247,9 @@ footer a:hover {
                 <input type="hidden" name="phone" value="{{ user.profile.phone }}">
             {% endif %}
 
-            <button type="submit">Book</button>
-
+            <button type="submit" name="submit_booking">Забронювати</button>
         </form>
     </div>
 </div>
+
 {% endblock %}
-</body>

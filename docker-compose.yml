@@ -1,3 +1,5 @@
+version: "3.9"
+
 services:
   django:
     build: .
@@ -10,12 +12,13 @@ services:
       - .env
     environment:
       - CELERY_BROKER_URL=redis://redis:6379/0
-      - POSTGRES_DB=database
-      - POSTGRES_USER=database_admin
-      - POSTGRES_PASSWORD=vadimpapusha2310qq
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=23102007ujl
       - POSTGRES_HOST=db
     volumes:
       - .:/app
+    command: python manage.py runserver 0.0.0.0:8000
 
   celery:
     container_name: celery
@@ -28,8 +31,6 @@ services:
     volumes:
       - .:/app
 
-
-
   redis:
     container_name: redis
     image: redis:7-alpine
@@ -38,13 +39,14 @@ services:
     container_name: db
     image: postgres:14-alpine
     environment:
-      - POSTGRES_DB=database
-      - POSTGRES_USER=database_admin
-      - POSTGRES_PASSWORD=vadimpapusha2310qq
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=23102007ujl
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped
+
 volumes:
   postgres_data:

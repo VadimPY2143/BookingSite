@@ -1,4 +1,6 @@
 from django.db import models
+
+from Accounts.models import CreateUser
 from base import TimeStamp
 
 
@@ -10,11 +12,18 @@ class CreateObject(TimeStamp):
         ('VILLA', 'villa'),
         ('MOTEL', 'motel')
     ]
-    name = models.CharField(max_length=100, null=False)
+    name = models.CharField(max_length=100, null=False, db_index=True)
     description = models.TextField(blank=True, null=True)
     settlement_type = models.CharField(max_length=10, choices=OBJECT_CHOICES, default='HOTEL', null=False)
     price = models.PositiveIntegerField(null=False)
     image = models.CharField(max_length=255, null=False)
 
 
+class Review(TimeStamp):
+    object_name = models.ForeignKey(CreateObject, on_delete=models.CASCADE)
+    user = models.ForeignKey(CreateUser, on_delete=models.CASCADE, null=True, blank=True)
+    rating = models.PositiveSmallIntegerField(null=True, choices=[(1, '1'), (2, '2'), (3, '3'), (4, '4')])
+    text = models.TextField(blank=True, null=True)
 
+    class Meta:
+        unique_together = ('object_name', 'user')

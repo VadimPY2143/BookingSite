@@ -1,5 +1,5 @@
 from django.urls import path
-from Auth.views import register, user_login, user_logout, confirm_registration, resend_confirmation_mail
+from Accounts.views import register, user_login, user_logout, confirm_registration, resend_confirmation_mail
 
 urlpatterns = [
     path('register/', register, name='register'),

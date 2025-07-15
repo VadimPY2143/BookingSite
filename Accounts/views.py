@@ -3,8 +3,8 @@ from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import QueryDict
-import Auth.forms as forms
-from Auth.models import CreateUser
+import Accounts.forms as forms
+from Accounts.models import CreateUser
 from random import randint
 from .tasks import send_mail_task
 
@@ -101,6 +101,3 @@ def user_logout(request):
     logout(request)
     messages.success(request, 'You are logged out')
     return redirect('main')
-
-
-

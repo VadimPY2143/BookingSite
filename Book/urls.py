@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import book_and_pay, booking_list, edit_booking, payment_done, payment_canceled, delete_booking
+from .views import book_and_pay, booking_list, edit_booking, payment_done, payment_canceled, delete_booking, submit_review
 
 urlpatterns = [
     path('<int:object_id>/', book_and_pay, name='book'),
@@ -8,4 +8,5 @@ urlpatterns = [
     path('delete_booking/<int:booking_id>/', delete_booking, name='delete_booking'),
     path('payment_done/<int:booking_id>/', payment_done, name='payment-success'),
     path('payment_canceled/<int:booking_id>/', payment_canceled, name='payment-failed'),
+    path('submit_review/<int:object_id>/', submit_review, name='submit_review'),
 ]

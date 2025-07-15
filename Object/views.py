@@ -38,7 +38,7 @@ def contact(request):
 
 def search_objects(request):
     query = request.GET.get('q')
-    objects = CreateObject.objects.filter(name__contains=query)
+    objects = CreateObject.objects.filter(name__contains=query.capitalize())
     return render(request, 'search_objects.html', {'objects': objects if len(objects) != 0 else 'No objects found',
                                                    'query': query})
 
@@ -48,3 +48,5 @@ def user_profile(request):
     user = request.user
     bookings = len(Booking.objects.filter(user=user))
     return render(request, 'user_profile.html', {'user': user, 'bookings': bookings})
+
+

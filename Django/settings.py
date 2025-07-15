@@ -58,7 +58,7 @@ INSTALLED_APPS = [
     'captcha',
     'paypal.standard.ipn',
     'django_redis',
-    'Auth',
+    'Accounts',
     'Object',
     'Book',
 ]
@@ -118,12 +118,11 @@ DATABASES = {
 }
 
 
-
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 
 
-AUTH_USER_MODEL = 'Auth.CreateUser'
+AUTH_USER_MODEL = 'Accounts.CreateUser'
 
 
 # CACHES = {

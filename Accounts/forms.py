@@ -1,4 +1,4 @@
-from Auth.models import CreateUser
+from Accounts.models import CreateUser
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from captcha.fields import CaptchaField
 from django import forms

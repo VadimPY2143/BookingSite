@@ -10,7 +10,7 @@
 - **Асинхронні задачі**: [Celery](https://docs.celeryq.dev/), [Redis](https://redis.io/)
 - **База даних**: [PostgreSQL](https://www.postgresql.org/)
 - **Система оплати**: [PayPal](https://developer.paypal.com/tools/sandbox/)
-- **Контейнери**: [Docker](https://www.docker.com/), [Docker Compose](https://docs.docker.com/compose/)
+- **Контейнеризація**: [Docker](https://www.docker.com/), [Docker Compose](https://docs.docker.com/compose/)
 
 ---
 
