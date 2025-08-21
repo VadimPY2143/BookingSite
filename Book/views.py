@@ -1,3 +1,5 @@
+from django.contrib import messages
+from django.db import IntegrityError
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
@@ -6,12 +8,11 @@ from paypal.standard.forms import PayPalPaymentsForm
 import uuid
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
-
 from Object.forms import ReviewForm
 from Object.models import CreateObject
 from .forms import BookForm, EditBookingForm
 from .models import Booking
-from .tasks import send_html_mail
+from .tasks import send_html_mail, send_info_telegram_message
 from django.contrib.auth.decorators import login_required
 from Django.settings import PAYPAL_RECEIVER_EMAIL
 from Object.models import Review
@@ -20,7 +21,7 @@ from Object.models import Review
 def book_and_pay(request, object_id):
     objectt = get_object_or_404(CreateObject, id=object_id)
     reviews = Review.objects.filter(object_name=objectt)
-
+    print(request.user)
     if request.user.is_authenticated:
         initial_data = {
             'name': request.user.username,
@@ -90,8 +91,14 @@ def book_and_pay(request, object_id):
             review = review_form.save(commit=False)
             review.object_name = objectt
             review.user = request.user
-            review.save()
+            try:
+                review.save()
+            except IntegrityError:
+                messages.error(request, 'You can leave only 1 review!')
+            else:
+                messages.success(request, 'Your review was successful!')
             return redirect('book', object_id=object_id)
+
 
     return render(request, 'book.html', {
         'form': form,
@@ -140,6 +147,8 @@ def payment_done(request, booking_id):
     html_message = render_to_string('email_message.html', {'booking': booking, 'objectt': objectt})
     plain_message = strip_tags(html_message)
     send_html_mail.delay(plain_message, html_message, booking.email)
+    if booking.user.telegram_registered:
+        send_info_telegram_message.delay(chat_id=booking.user.chat_id, message=f'Your booking of {objectt.name} was successful!', photo_url=objectt.image)
     booking.paid = True
     booking.save()
     return render(request, 'payment_done.html', {"object": objectt})

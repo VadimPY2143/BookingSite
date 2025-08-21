@@ -2,11 +2,11 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import QueryDict
 import Accounts.forms as forms
 from Accounts.models import CreateUser
 from random import randint
 from .tasks import send_mail_task
+
 
 
 def register(request):
@@ -83,13 +83,8 @@ def user_login(request):
 
         else:
             user = authenticate(request, username=username, password=password)
-
-            if user is not None:
-                login(request, user)
-                return redirect('main')
-            else:
-                ...
-
+            login(request, user)
+            return redirect('main')
     else:
         form = forms.CustomAuthenticationForm()
 
@@ -101,3 +96,4 @@ def user_logout(request):
     logout(request)
     messages.success(request, 'You are logged out')
     return redirect('main')
+

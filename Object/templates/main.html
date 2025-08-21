@@ -3,13 +3,34 @@
 {% block content %}
 <div class="content">
         <h1>Objects for booking</h1>
+<form method="get" action="{% url 'filter_objects' %}" class="filter-form">
+    <label for="type">Choose type:</label>
+    <select name="type" id="type" onchange="this.form.submit()">
+        <option value="">Усі</option>
+        <option value="HOTEL" {% if request.GET.type == "HOTEL" %}selected{% endif %}>Hotel</option>
+        <option value="APARTMENTS" {% if request.GET.type == "APARTMENTS" %}selected{% endif %}>Apartments</option>
+        <option value="HOUSE" {% if request.GET.type == "HOUSE" %}selected{% endif %}>House</option>
+        <option value="VILLA" {% if request.GET.type == "VILLA" %}selected{% endif %}>Villa</option>
+        <option value="MOTEL" {% if request.GET.type == "MOTEL" %}selected{% endif %}>Motel</option>
+    </select>
+</form>
+
         <div class="cards-wrapper">
             {% for obj in object %}
+
             <div class="card">
                 <img src="{{ obj.image }}" alt="Image of {{ obj.name }}">
 
                 <div class="card-content">
                     <h3>{{ obj.name }}</h3>
+
+                    {% for i in "12345" %}
+    {% if forloop.counter <= obj.avg_rating %}
+        <span style="color: gold;">&#9733;</span>
+    {% else %}
+        <span style="color: lightgray;">&#9733;</span>
+    {% endif %}
+{% endfor %}
                     <p><strong>Type:</strong> {{ obj.get_settlement_type_display }}</p>
                     <p>{{ obj.description|default:"No description." }}</p>
 

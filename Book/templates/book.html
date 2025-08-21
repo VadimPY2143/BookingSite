@@ -223,20 +223,20 @@ body {
         </div>
 
         <hr>
-        <h3>Залишити відгук</h3>
+        <h3>Leave a Review</h3>
         {% if user.is_authenticated %}
             <form method="post" action="{% url 'book' object.id %}" class="review-form">
                 {% csrf_token %}
                 {{ review_form.as_p }}
-                <button type="submit" name="submit_review">Залишити відгук</button>
+                <button type="submit" name="submit_review">Submit</button>
             </form>
         {% else %}
-            <p><a href="{% url 'login' %}">Увійдіть</a>, щоб залишити відгук.</p>
+            <p><a href="{% url 'login' %}">Log in</a> to leave a review.</p>
         {% endif %}
     </div>
 
     <div class="form-section">
-        <h3>Забронювати</h3>
+        <h3>Booking Form</h3>
         <form method="post" action="{% url 'book' object.id %}">
             {% csrf_token %}
             {{ form.as_p }}
@@ -247,7 +247,7 @@ body {
                 <input type="hidden" name="phone" value="{{ user.profile.phone }}">
             {% endif %}
 
-            <button type="submit" name="submit_booking">Забронювати</button>
+            <button type="submit" name="submit_booking">Book</button>
         </form>
     </div>
 </div>

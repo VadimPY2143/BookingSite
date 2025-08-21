@@ -31,6 +31,25 @@ services:
     volumes:
       - .:/app
 
+  telegram_bot:
+    container_name: telegram_bot
+    build: .
+    command: python run_bot.py
+    depends_on:
+      - redis
+      - db
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=23102007ujl
+      - POSTGRES_HOST=db
+      - TG_BOT_TOKEN=8214779307:AAE89If_njQR5ndZIKGC7CPtwsLReaagdLs
+    volumes:
+      - .:/app
+
+
   redis:
     container_name: redis
     image: redis:7-alpine
