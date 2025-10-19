@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'style.css' %}">
+
+<style>
+/* === ОСНОВНЕ ОФОРМЛЕННЯ === */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #f7f9fc;
+    margin: 0;
+}
+
+.content {
+    flex: 1;
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+    padding: 30px;
+    flex-wrap: wrap;
+}
+
+.info-section {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    padding: 25px;
+    border-radius: 12px;
+    width: 55%;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+.info-section img {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.price {
+    color: #28a745;
+    font-weight: 700;
+    font-size: 20px;
+}
+
+/* === ФОРМА РЕДАГУВАННЯ === */
+.review-form {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 25px 30px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    margin-top: 25px;
+    width: 100%;
+    max-width: 600px;
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+.review-form p {
+    margin-bottom: 15px;
+}
+
+.review-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #444;
+    font-size: 15px;
+}
+
+.review-form input[type="text"],
+.review-form textarea,
+.review-form select {
+    width: 100%;
+    font-size: 16px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    transition: 0.3s;
+    resize: vertical;
+    min-height: 100px;
+}
+
+.review-form input:focus,
+.review-form textarea:focus,
+.review-form select:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 6px rgba(0,123,255,0.4);
+    outline: none;
+}
+
+/* === Кнопки === */
+.review-form .form-buttons {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.review-form button,
+.review-form a.cancel-btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    transition: 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.review-form button {
+    background-color: #007bff;
+    border: none;
+    color: white;
+}
+
+.review-form button:hover {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+}
+
+.review-form a.cancel-btn {
+    background-color: #f0f0f0;
+    color: #555;
+}
+
+.review-form a.cancel-btn:hover {
+    background-color: #ddd;
+    color: #222;
+}
+
+/* === АДАПТИВНІСТЬ === */
+@media (max-width: 768px) {
+    .content {
+        flex-direction: column;
+        align-items: center;
+    }
+    .info-section {
+        width: 100%;
+    }
+}
+
+/* === АНІМАЦІЯ === */
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+</style>
+
+<div class="content">
+    <div class="info-section">
+        <h2>{{ review.object.name }}</h2>
+        <img src="{{ review.object_name.image }}" alt="Image of {{ review.object.name }}">
+        <p><strong>Type:</strong> {{ review.object_name.get_settlement_type_display }}</p>
+        <p><strong>Description:</strong> {{ review.object_name.description|default:"No description available." }}</p>
+        <p class="price">${{ review.object_name.price }}</p>
+    </div>
+
+    <div class="review-form">
+        <h3>Edit your review</h3>
+        <form method="post" action="{% url 'edit_review' review.id %}">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="form-buttons">
+                <button type="submit">Зберегти зміни</button>
+                <a href="{% url 'book' review.object_name.id %}" class="cancel-btn">Назад</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

@@ -43,6 +43,7 @@ body {
     font-size: 18px;
 }
 
+/* === ВІДГУКИ === */
 .review-box {
     margin-top: 20px;
 }
@@ -85,8 +86,6 @@ body {
     display: block;
 }
 
-
-
 .review-content {
     flex: 1;
 }
@@ -111,17 +110,9 @@ body {
     color: #888;
 }
 
-.review-form textarea, .review-form select {
-    width: 100%;
-    padding: 8px;
-    margin-top: 5px;
-    border-radius: 5px;
-    border: 1px solid #ccc;
-    resize: vertical;
-}
-
-.review-form button {
-    margin-top: 10px;
+/* === КНОПКИ === */
+.review-form button,
+.form-section button {
     background-color: #007BFF;
     color: white;
     padding: 8px 16px;
@@ -131,15 +122,25 @@ body {
     transition: 0.3s;
 }
 
-.review-form button:hover {
+.review-form button:hover,
+.form-section button:hover {
     background-color: #0056b3;
 }
 
-.form-section {
-    border: 1px solid #ccc;
-    padding: 20px;
-    width: 60%;
-    font-size: 16px;
+.edit-btn {
+    background-color: #FFA500;
+    color: white;
+    padding: 5px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.edit-btn:hover {
+    background-color: #e69500;
 }
 
 .form-section input,
@@ -153,26 +154,6 @@ body {
     border: 1px solid #ccc;
 }
 
-
-.form-section form ul {
-    list-style: none;
-    padding: 0;
-}
-
-.form-section button {
-    background-color: #4CAF50;
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.form-section button:hover {
-    background-color: #0056b3;
-}
-
 @media (max-width: 768px) {
     .content {
         flex-direction: column;
@@ -181,6 +162,65 @@ body {
         width: 100%;
     }
 }
+    <style>
+/* === СТИЛІ ДЛЯ ФОРМИ ВІДГУКІВ === */
+.review-form {
+    background-color: #ffffff;
+    padding: 20px 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    margin-top: 20px;
+    animation: fadeIn 0.4s ease-in-out;
+}
+
+.review-form p {
+    margin-bottom: 12px;
+}
+
+.review-form input,
+.review-form textarea,
+.review-form select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+    transition: 0.3s;
+    resize: vertical;
+}
+
+.review-form input:focus,
+.review-form textarea:focus,
+.review-form select:focus {
+    border-color: #007BFF;
+    box-shadow: 0 0 6px rgba(0,123,255,0.3);
+    outline: none;
+}
+
+/* === Кнопки форми відгуків === */
+.review-form button {
+    background-color: #007BFF;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.review-form button:hover {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+}
+
+/* === Легка анімація === */
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+</style>
+
 </style>
 
 <div class="content">
@@ -192,19 +232,20 @@ body {
         <p class="price">${{ object.price }}</p>
 
         <hr>
-        <h3>Відгуки</h3>
+        <h3>Reviews</h3>
 
         <div class="review-box">
             {% if reviews %}
                 {% for review in reviews %}
                     <div class="review-item">
                         {% if review.user.avatar %}
-                            <div class="review-avatar has-image"><img src="{{ review.user.avatar.url }}" alt="Avatar">
+                            <div class="review-avatar has-image">
+                                <img src="{{ review.user.avatar.url }}" alt="Avatar">
                             </div>
                         {% else %}
-                        <div class="review-avatar">
-                            {{ review.user.username|slice:":1"|upper }}
-                        </div>
+                            <div class="review-avatar">
+                                {{ review.user.username|slice:":1"|upper }}
+                            </div>
                         {% endif %}
 
                         <div class="review-content">
@@ -214,11 +255,17 @@ body {
                             </div>
                             <p>{{ review.text }}</p>
                             <small class="review-time">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+
+                            {% if user == review.user %}
+                                <form method="get" action="{% url 'edit_review' review.id %}">
+                                    <button type="submit" class="edit-btn">Edit</button>
+                                </form>
+                            {% endif %}
                         </div>
                     </div>
                 {% endfor %}
             {% else %}
-                <p>Ще немає відгуків.</p>
+                <p>There is no reviews.</p>
             {% endif %}
         </div>
 
